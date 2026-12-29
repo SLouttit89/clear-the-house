@@ -116,7 +116,7 @@ export function AdminDashboard({
           <div>
             <h2 className="m-0 text-2xl">Founding partner applications</h2>
             <p className="mb-0 text-sm text-[var(--muted)]">
-              Approve a business before it can submit offers. Reject or revoke to close offering. Sample rows stay marked.
+              Approve a business before it can submit offers. Reject or revoke to close offering.
             </p>
           </div>
           {/* File download, not an app page. */}
@@ -127,6 +127,9 @@ export function AdminDashboard({
         </div>
         {error ? <p className="text-sm font-semibold text-[var(--fee)]">{error}</p> : null}
         <div className="grid gap-3">
+          {partners.length === 0 ? (
+            <p className="mb-0 text-sm text-[var(--muted)]">No founding partner applications yet.</p>
+          ) : null}
           {partners.map((partner) => (
             <article key={partner.id} className="rounded-2xl border border-[var(--line)] bg-white p-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -192,6 +195,9 @@ export function AdminDashboard({
       <section className="card p-5">
         <h2 className="mt-0 text-2xl">Property listings</h2>
         <div className="grid gap-3">
+          {listings.length === 0 ? (
+            <p className="mb-0 text-sm text-[var(--muted)]">No property listings yet.</p>
+          ) : null}
           {listings.map((listing) => (
             <Link key={listing.id} href={`/listings/${listing.id}`} className="rounded-2xl border border-[var(--line)] bg-white p-4 no-underline">
               <div className="flex flex-wrap items-center gap-2">
