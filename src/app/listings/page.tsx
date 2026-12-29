@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingFilters } from "@/components/ListingFilters";
+import { MarketplaceEmptyState } from "@/components/MarketplaceEmptyState";
 import { withoutContact } from "@/lib/auth";
 import { listListings } from "@/lib/queries";
 import { isCategory } from "@/lib/validate";
@@ -44,20 +45,29 @@ export default async function ListingsPage({
           <p className="eyebrow">Marketplace</p>
           <h1 className="m-0 text-4xl">Property listings</h1>
           <p className="m-0 text-[var(--muted)]">
-            Filter by city, category, or a named piece. Withdrawn listings stay off this browse feed.
+            {listings.length > 0
+              ? "Filter by city, category, or a named piece. Withdrawn listings stay off this browse feed."
+              : "Michigan homes will appear here after a homeowner lists a property."}
           </p>
         </div>
         <Link href="/listings/new" className="btn btn-primary">
           List a property
         </Link>
       </div>
-      <ListingFilters cities={cities} query={params.q ?? ""} city={city} category={isCategory(category) ? category : ""} />
+      {listings.length > 0 ? (
+        <ListingFilters cities={cities} query={params.q ?? ""} city={city} category={isCategory(category) ? category : ""} />
+      ) : null}
       {filtered.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {filtered.map((listing) => (
             <ListingCard key={listing.id} listing={listing} />
           ))}
         </div>
+      ) : listings.length === 0 ? (
+        <MarketplaceEmptyState
+          title="No homes are listed yet"
+          body="Be the first Michigan homeowner to share a house, or join as a founding partner so you are ready when listings arrive."
+        />
       ) : (
         <div className="card p-5">
           <p className="m-0">No listings match those filters. Try another city, category, or search word.</p>

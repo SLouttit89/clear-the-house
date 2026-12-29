@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HouseArt } from "@/components/HouseArt";
 import { IncentiveSections } from "@/components/IncentiveSections";
 import { ListingCard } from "@/components/ListingCard";
+import { MarketplaceEmptyState } from "@/components/MarketplaceEmptyState";
 import { withoutContact } from "@/lib/auth";
 import { listListings, marketplaceStats } from "@/lib/queries";
 
@@ -23,6 +24,13 @@ export default async function HomePage() {
   const spotlight = featured.flatMap((listing) =>
     (listing.items ?? []).slice(0, 1).map((item) => ({ listing, item })),
   );
+  const visibleStats = [
+    { label: "Active listings", value: stats.activeListings },
+    { label: "Competing offers", value: stats.offers },
+    { label: "Partner applications", value: stats.partners },
+    { label: "Accepted deals", value: stats.acceptedListings },
+  ].filter((stat) => stat.value > 0);
+  const heroListing = featured[0];
 
   return (
     <div className="grid gap-10">
@@ -47,13 +55,21 @@ export default async function HomePage() {
           </div>
         </div>
         <aside className="hero-panel grid gap-4">
-          <HouseArt city="Holly" label="Pieces worth naming" />
-          <div className="grid grid-cols-2 gap-3">
-            <Stat label="Active listings" value={stats.activeListings} />
-            <Stat label="Competing offers" value={stats.offers} />
-            <Stat label="Partner applications" value={stats.partners} />
-            <Stat label="Accepted deals" value={stats.acceptedListings} />
-          </div>
+          <HouseArt
+            city={heroListing?.city}
+            label={heroListing ? "Pieces worth naming" : "Ready for the first Michigan listing"}
+          />
+          {visibleStats.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3">
+              {visibleStats.map((stat) => (
+                <Stat key={stat.label} label={stat.label} value={stat.value} />
+              ))}
+            </div>
+          ) : (
+            <p className="m-0 text-sm leading-relaxed text-[rgba(247,240,228,0.86)]">
+              Michigan homeowners can list a house, and local businesses can apply as founding partners.
+            </p>
+          )}
         </aside>
       </section>
 
@@ -99,15 +115,21 @@ export default async function HomePage() {
             <p className="eyebrow">Open houses</p>
             <h2 className="m-0 text-3xl">Michigan listings</h2>
           </div>
-          <Link href="/listings" className="font-semibold text-[var(--forest)]">
-            See all
-          </Link>
+          {featured.length > 0 ? (
+            <Link href="/listings" className="font-semibold text-[var(--forest)]">
+              See all
+            </Link>
+          ) : null}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {featured.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
-        </div>
+        {featured.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {featured.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        ) : (
+          <MarketplaceEmptyState />
+        )}
       </section>
     </div>
   );

@@ -26,11 +26,17 @@ export default async function PartnerPortalPage() {
       <OfferForm listings={listings} access={access} />
       <section className="grid gap-4">
         <h2 className="m-0 text-2xl">Active listings</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {active.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
-        </div>
+        {active.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {active.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        ) : (
+          <div className="card p-5">
+            <p className="m-0">No active listings are waiting for offers yet. Check back after a Michigan homeowner lists a property.</p>
+          </div>
+        )}
       </section>
     </div>
   );

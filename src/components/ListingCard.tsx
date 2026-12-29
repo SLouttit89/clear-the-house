@@ -29,9 +29,13 @@ export function ListingCard({ listing }: { listing: Listing }) {
         ) : (
           <p className="m-0 text-sm">{listing.categories.join(" · ")}</p>
         )}
-        <p className="m-0 text-sm font-semibold text-[var(--forest)]">
-          {listing.offer_count ?? 0} competing offer{(listing.offer_count ?? 0) === 1 ? "" : "s"}
-        </p>
+        {(listing.offer_count ?? 0) > 0 ? (
+          <p className="m-0 text-sm font-semibold text-[var(--forest)]">
+            {listing.offer_count} competing offer{listing.offer_count === 1 ? "" : "s"}
+          </p>
+        ) : (
+          <p className="m-0 text-sm font-semibold text-[var(--forest)]">Waiting for offers</p>
+        )}
       </div>
     </Link>
   );
