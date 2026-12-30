@@ -26,16 +26,21 @@ Set these environment variables:
 - `SESSION_SECRET` for signing the owner and visitor cookies
 - `NEXT_PUBLIC_SITE_URL=https://letsclearthehouse.com`
 
-Owner email notifications use Google Workspace SMTP. Copy `.env.example` for local values. On Render, set:
+Owner email notifications prefer Resend over HTTPS, which works on Render's free web service. Copy `.env.example` for local values. On Render, set:
+
+- `RESEND_API_KEY` as the Resend API key
+- `RESEND_FROM` optional; defaults to `Clear the House <onboarding@resend.dev>` until the domain is verified
+- `NOTIFY_EMAIL_TO=hello@letsclearthehouse.com` (this is also the default if unset)
+
+If `RESEND_API_KEY` is unset, the site falls back to Google Workspace SMTP:
 
 - `SMTP_HOST=smtp.gmail.com`
 - `SMTP_PORT=465` (or `587`)
 - `SMTP_USER=hello@letsclearthehouse.com`
 - `SMTP_PASS` as a Google Workspace app password
-- `NOTIFY_EMAIL_TO=hello@letsclearthehouse.com` (this is also the default if unset)
 - `NOTIFY_EMAIL_FROM` optional; defaults to `SMTP_USER`, then `hello@letsclearthehouse.com`
 
-If `SMTP_HOST`, `SMTP_USER`, or `SMTP_PASS` is missing, the site still saves the submission and logs a warning instead of sending mail. A failed send never fails the visitor's request. Notifications go out for new partner applications, homeowner listings, referrals, partner offers, and partner photo requests.
+If neither Resend nor SMTP is configured, the site still saves the submission and logs a warning instead of sending mail. A failed send never fails the visitor's request. Notifications go out for new partner applications, homeowner listings, referrals, partner offers, and partner photo requests.
 
 The owner signs in at `/owner/login`. `GET /api/health` returns 200 when the database is reachable. Migrations run during build and again on startup. Migration `009_remove_sample_data.sql` deletes previously seeded sample listings, offers, and partner applications and leaves real user-entered rows in place.
 

@@ -5,7 +5,10 @@ import { siteUrl } from "./site";
 import type { OfferType } from "./types";
 
 const DEFAULT_NOTIFY_TO = "hello@letsclearthehouse.com";
+const DEFAULT_RESEND_FROM = "Clear the House <onboarding@resend.dev>";
 const SMTP_TIMEOUT_MS = 10_000;
+const RESEND_TIMEOUT_MS = 10_000;
+const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 
 type OwnerEmail = {
   subject: string;
@@ -23,6 +26,14 @@ function notifyTo(): string {
 
 function notifyFrom(): string {
   return envValue("NOTIFY_EMAIL_FROM") || envValue("SMTP_USER") || DEFAULT_NOTIFY_TO;
+}
+
+function resendFrom(): string {
+  return envValue("RESEND_FROM") || DEFAULT_RESEND_FROM;
+}
+
+function resendConfigured(): boolean {
+  return Boolean(envValue("RESEND_API_KEY"));
 }
 
 function smtpPort(): number {
@@ -59,12 +70,47 @@ function bodyWithDashboard(details: string, extraLinks: string[] = []): string {
   return `${details}\n\n${links.join("\n")}`;
 }
 
-async function sendOwnerEmail(message: OwnerEmail): Promise<void> {
-  if (!smtpConfigured()) {
-    console.warn("SMTP is not configured; skipping owner notification email.");
-    return;
+function resendErrorMessage(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as { message?: unknown; name?: unknown };
+    if (typeof parsed.message === "string" && parsed.message.trim() !== "") {
+      return parsed.message.trim();
+    }
+    if (typeof parsed.name === "string" && parsed.name.trim() !== "") {
+      return parsed.name.trim();
+    }
+  } catch {
+    // Keep the raw body when Resend does not return JSON.
   }
+  return body.trim() || "empty response body";
+}
 
+async function sendOwnerEmailWithResend(message: OwnerEmail): Promise<void> {
+  const replyTo = message.replyTo?.trim() || undefined;
+  const response = await fetch(RESEND_EMAILS_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${envValue("RESEND_API_KEY")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: resendFrom(),
+      to: [notifyTo()],
+      subject: message.subject,
+      text: message.text,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+    }),
+    signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    console.error(`Resend email failed (${response.status}): ${resendErrorMessage(body)}`);
+    throw new Error(`Resend email failed with status ${response.status}`);
+  }
+}
+
+async function sendOwnerEmailWithSmtp(message: OwnerEmail): Promise<void> {
   const port = smtpPort();
   const transporter = nodemailer.createTransport({
     host: envValue("SMTP_HOST"),
@@ -90,6 +136,20 @@ async function sendOwnerEmail(message: OwnerEmail): Promise<void> {
   } finally {
     transporter.close();
   }
+}
+
+async function sendOwnerEmail(message: OwnerEmail): Promise<void> {
+  if (resendConfigured()) {
+    await sendOwnerEmailWithResend(message);
+    return;
+  }
+
+  if (!smtpConfigured()) {
+    console.warn("Email is not configured; skipping owner notification email.");
+    return;
+  }
+
+  await sendOwnerEmailWithSmtp(message);
 }
 
 async function notifyOwner(message: OwnerEmail): Promise<void> {

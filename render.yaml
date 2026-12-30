@@ -26,6 +26,10 @@ services:
         generateValue: true
       - key: NEXT_PUBLIC_SITE_URL
         value: https://letsclearthehouse.com
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        value: "Clear the House <onboarding@resend.dev>"
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
