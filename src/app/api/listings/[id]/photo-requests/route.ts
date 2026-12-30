@@ -1,6 +1,7 @@
 import { requireViewer } from "@/lib/auth";
 import { jsonError, jsonOk, readJson } from "@/lib/http";
 import { resolveOfferPartner } from "@/lib/offers";
+import { notifyNewPhotoRequest } from "@/lib/mail";
 import { createPhotoRequest, getListing } from "@/lib/queries";
 import { cleanMultiline, cleanText, isUuid } from "@/lib/validate";
 
@@ -33,6 +34,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       listingId: id,
       partnerId: partner.ok ? partner.partner.id : null,
       businessName: partner.ok ? partner.partner.business_name : "Owner test request",
+      items,
+      note: note || null,
+    });
+    await notifyNewPhotoRequest({
+      id: requestId,
+      listingId: id,
+      listingTitle: listing.title,
+      listingCity: listing.city,
+      businessName: partner.ok ? partner.partner.business_name : "Owner test request",
+      partnerEmail: partner.ok ? partner.partner.email : null,
       items,
       note: note || null,
     });

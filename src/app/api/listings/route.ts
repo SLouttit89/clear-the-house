@@ -1,6 +1,7 @@
 import { getViewer, requireViewer, withoutContact, withoutCreator } from "@/lib/auth";
 import { jsonError, jsonOk } from "@/lib/http";
 import { MAX_PHOTOS, readListingFields, readListingPhotos } from "@/lib/listing-input";
+import { notifyNewListing } from "@/lib/mail";
 import { createListing, listListings } from "@/lib/queries";
 
 export const runtime = "nodejs";
@@ -36,6 +37,12 @@ export async function POST(request: Request) {
     ...parsed.fields,
     creatorSub: viewer.sub,
     photos: photos.photos,
+  });
+
+  await notifyNewListing({
+    id,
+    ...parsed.fields,
+    photoCount: photos.photos.length,
   });
 
   return jsonOk({ id }, 201);

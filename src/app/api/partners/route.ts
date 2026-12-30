@@ -1,5 +1,6 @@
 import { requireViewer } from "@/lib/auth";
 import { jsonError, jsonOk, readJson } from "@/lib/http";
+import { notifyNewPartnerApplication } from "@/lib/mail";
 import { createPartner } from "@/lib/queries";
 import {
   cleanMultiline,
@@ -54,6 +55,18 @@ export async function POST(request: Request) {
       website: website || null,
       notes: notes || null,
       applicantSub: viewer.sub,
+    });
+    await notifyNewPartnerApplication({
+      id,
+      businessName,
+      contactName,
+      specialty,
+      specialties,
+      serviceAreas,
+      phone,
+      email,
+      website: website || null,
+      notes: notes || null,
     });
     return jsonOk({ id }, 201);
   } catch (error) {
