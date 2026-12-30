@@ -1,4 +1,5 @@
 import { jsonError, jsonOk, readJson } from "@/lib/http";
+import { notifyNewReferral } from "@/lib/mail";
 import { createReferral } from "@/lib/queries";
 import { cleanMultiline, cleanText, isEmail, isPhone, isReferralRole } from "@/lib/validate";
 
@@ -30,6 +31,17 @@ export async function POST(request: Request) {
     referrerName,
     firm,
     role: role as "Realtor" | "Probate attorney" | "Senior-living coordinator",
+    email,
+    phone,
+    city,
+    timeline,
+    notes: notes || null,
+  });
+  await notifyNewReferral({
+    id,
+    referrerName,
+    firm,
+    role,
     email,
     phone,
     city,

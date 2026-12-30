@@ -4,6 +4,7 @@ import { jsonError, jsonOk, readJson } from "@/lib/http";
 import { resolveOfferPartner } from "@/lib/offers";
 import { isOwner } from "@/lib/auth";
 import { partnerCoversListing } from "@/lib/michigan";
+import { notifyNewOffer } from "@/lib/mail";
 import { createOffer, getListing, listingInFirstDibs } from "@/lib/queries";
 import { cleanMultiline, cleanText, isOfferType, isUuid, parseMoney } from "@/lib/validate";
 
@@ -67,6 +68,22 @@ export async function POST(request: Request) {
       listingId,
       partnerId: partner.partner.id,
       businessName: partner.partner.business_name,
+      offerType: offerType as "buyout" | "estate_sale" | "cleanout",
+      amountCents,
+      amountMinCents,
+      amountMaxCents,
+      estateCommissionPct,
+      timeline,
+      terms,
+    });
+    await notifyNewOffer({
+      id,
+      listingId,
+      listingTitle: listing.title,
+      listingCity: listing.city,
+      businessName: partner.partner.business_name,
+      partnerEmail: partner.partner.email,
+      partnerPhone: partner.partner.phone,
       offerType: offerType as "buyout" | "estate_sale" | "cleanout",
       amountCents,
       amountMinCents,
